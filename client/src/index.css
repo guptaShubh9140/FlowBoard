@@ -1,0 +1,31 @@
+@import '@fontsource-variable/inter';
+
+:root {
+  font-family: 'Inter Variable', Inter, 'Segoe UI', sans-serif;
+  color: #182333;
+  background: #f6f8fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --ink: #172334;
+  --muted: #68778c;
+  --line: #e1e6ef;
+  --primary: #6954d8;
+  --primary-dark: #5741c4;
+  --soft: #f0edfd;
+  --surface: #fff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; font-size: 14px; line-height: 1.5; }
+h1,h2,h3,p { margin: 0; overflow-wrap: anywhere; }
+h1,h2,h3 { color: var(--ink); }
+button,input,select,textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid transparent; border-radius: 8px; background: transparent; }
+button:disabled { cursor: not-allowed; opacity: .5; }
+input,select,textarea { border: 1px solid #dbe1ec; border-radius: 8px; background: #fff; padding: 10px 12px; min-width: 0; max-width: 100%; }
+input::placeholder,textarea::placeholder { color: #8b96a6; }
+textarea { resize: vertical; min-height: 80px; }
+label { display: grid; gap: 7px; font-size: 13px; font-weight: 600; }
+:focus-visible { outline: 3px solid #b6a7f9; outline-offset: 2px; }
+button, input, select, textarea { transition: background .15s, border-color .15s, box-shadow .15s; }
+::selection { background: #e4dbff; }

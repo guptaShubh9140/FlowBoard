@@ -1,0 +1,230 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  PROJECT_MANAGER
+  DEVELOPER
+}
+
+model User {
+  id           String            @id @default(uuid())
+  name         String
+  email        String            @unique
+  passwordHash String
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  workspaceMemberships WorkspaceMember[]
+  refreshTokens RefreshToken[]
+  reportedTasks Task[]
+  comments      Comment[]
+  activity      TaskActivity[]
+  notifications Notification[]
+  deliveries NotificationDelivery[]
+}
+
+model Workspace {
+  cacheRevision String @default(uuid())
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  members WorkspaceMember[]
+  projects Project[]
+}
+
+model WorkspaceMember {
+  id          String        @id @default(uuid())
+  role        WorkspaceRole @default(DEVELOPER)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  userId      String
+  workspaceId String
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  projects ProjectMember[]
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  members     ProjectMember[]
+  boards      Board[]
+
+  @@unique([id, workspaceId])
+  @@index([workspaceId])
+}
+
+model ProjectMember {
+  projectId   String
+  workspaceId String
+  userId      String
+  createdAt   DateTime @default(now())
+
+  project Project @relation(fields: [projectId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+  member  WorkspaceMember @relation(fields: [userId, workspaceId], references: [userId, workspaceId], onDelete: Cascade)
+
+  assignments Task[]
+
+  @@id([projectId, userId])
+  @@index([userId, workspaceId])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+
+model Board {
+  id        String   @id @default(uuid())
+  name      String
+  projectId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  columns   BoardColumn[]
+  activity  TaskActivity[]
+
+  @@index([projectId])
+}
+
+model BoardColumn {
+  id       String @id @default(uuid())
+  name     String
+  position Int
+  boardId  String
+  board    Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  tasks    Task[]
+
+  @@unique([boardId, position])
+}
+
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model Task {
+  id                String       @id @default(uuid())
+  title             String
+  description       String?
+  priority          TaskPriority @default(MEDIUM)
+  dueDate           DateTime?
+  position          Int
+  columnId          String
+  reporterId        String
+  assigneeProjectId String?
+  assigneeId        String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  column            BoardColumn  @relation(fields: [columnId], references: [id], onDelete: Cascade)
+  reporter          User         @relation(fields: [reporterId], references: [id])
+  assignee          ProjectMember? @relation(fields: [assigneeProjectId, assigneeId], references: [projectId, userId], onDelete: SetNull)
+  comments          Comment[]
+  notifications     Notification[]
+
+  // PostgreSQL checks position uniqueness at commit so swaps can be atomic.
+  @@unique([columnId, position])
+  @@index([assigneeProjectId, assigneeId])
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  taskId    String
+  authorId  String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id])
+
+  @@index([taskId, createdAt])
+}
+
+enum TaskAction {
+  CREATED
+  UPDATED
+  MOVED
+  DELETED
+  UNASSIGNED
+  COMMENT_ADDED
+  COMMENT_EDITED
+  COMMENT_DELETED
+}
+
+model TaskActivity {
+  id        String     @id @default(uuid())
+  boardId   String
+  // Retain the task reference in board history even after task deletion.
+  taskId    String
+  actorId   String
+  action    TaskAction
+  details   Json
+  createdAt DateTime   @default(now())
+  board     Board      @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  actor     User       @relation(fields: [actorId], references: [id])
+
+  @@index([boardId, createdAt])
+  @@index([taskId, createdAt])
+}
+
+
+
+model Notification {
+  id        String @id @default(uuid())
+  userId    String
+  taskId    String
+  kind      String
+  createdAt DateTime @default(now())
+  readAt    DateTime?
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task      Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+}
+
+
+model NotificationDelivery {
+  id          String @id @default(uuid())
+  userId      String
+  createdAt   DateTime @default(now())
+  queuedAt    DateTime?
+  completedAt DateTime?
+  failedAt    DateTime?
+  attempts    Int @default(0)
+  lastError   String?
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([completedAt, failedAt, queuedAt])
+}

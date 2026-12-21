@@ -1,0 +1,169 @@
+name: FlowBoard CI and delivery
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend build and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frontend-dist
+          path: client/dist
+          retention-days: 7
+
+  backend:
+    name: Backend tests and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: flowboard
+          POSTGRES_PASSWORD: flowboard_ci
+          POSTGRES_DB: flowboard
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U flowboard -d flowboard"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://flowboard:flowboard_ci@127.0.0.1:5432/flowboard?schema=public
+      REDIS_URL: redis://127.0.0.1:6379
+      JWT_ACCESS_SECRET: ci-only-access-secret
+      JWT_REFRESH_SECRET: ci-only-refresh-secret
+      NODE_ENV: test
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run generate
+      - run: npm run migrate
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: backend-coverage
+          path: server/coverage
+          if-no-files-found: warn
+          retention-days: 7
+
+  compose:
+    name: Docker Compose smoke test
+    needs: [frontend, backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      POSTGRES_PASSWORD: flowboard_ci
+      JWT_ACCESS_SECRET: compose-only-access-secret
+      JWT_REFRESH_SECRET: compose-only-refresh-secret
+      APP_PORT: "8080"
+      CLIENT_ORIGIN: http://localhost:8080
+      NODE_ENV: development
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Validate Compose
+        run: docker compose config --quiet
+      - name: Start all services
+        run: docker compose up --build -d --wait --wait-timeout 180
+      - name: Verify browser-facing API and frontend
+        run: node .github/scripts/compose-smoke.mjs
+      - name: Check migration and worker status
+        run: |
+          docker compose ps -a
+          docker compose logs worker | grep -q 'FlowBoard notification worker ready'
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop isolated CI stack
+        if: always()
+        run: docker compose down --volumes
+
+  publish:
+    name: Publish container images
+    needs: [compose]
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Sign in to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Build and publish commit-specific images
+        env:
+          IMAGE_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          base="ghcr.io/${IMAGE_REPOSITORY,,}"
+          source="https://github.com/$IMAGE_REPOSITORY"
+          docker build --target runtime --label "org.opencontainers.image.source=$source" -t "$base/backend:$GITHUB_SHA" server
+          docker build --target migrate --label "org.opencontainers.image.source=$source" -t "$base/migrate:$GITHUB_SHA" server
+          docker build --label "org.opencontainers.image.source=$source" -t "$base/frontend:$GITHUB_SHA" client
+          for image in backend migrate frontend; do
+            docker push "$base/$image:$GITHUB_SHA"
+          done
+          echo "Published backend, migration and frontend images tagged $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Sign out
+        if: always()
+        run: docker logout ghcr.io
+

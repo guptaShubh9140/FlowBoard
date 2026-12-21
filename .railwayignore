@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+**/.git
+**/.agents
+**/.claude
+**/.windsurf
+**/*.log
+server/src/generated
+.local
+.git
+.railway
+**/.railway
+

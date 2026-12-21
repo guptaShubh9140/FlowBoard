@@ -1,0 +1,1 @@
+ALTER TABLE "Workspace" ADD COLUMN "cacheRevision" TEXT NOT NULL DEFAULT 'initial';
