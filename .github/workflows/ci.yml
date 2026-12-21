@@ -146,10 +146,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Sign in to GitHub Container Registry
+        if: vars.PUBLISH_GHCR == 'true'
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-      - name: Build and publish commit-specific images
+      - name: Build commit-specific images
         env:
           IMAGE_REPOSITORY: ${{ github.repository }}
         run: |
@@ -159,11 +160,25 @@ jobs:
           docker build --target runtime --label "org.opencontainers.image.source=$source" -t "$base-backend:$GITHUB_SHA" server
           docker build --target migrate --label "org.opencontainers.image.source=$source" -t "$base-migrate:$GITHUB_SHA" server
           docker build --label "org.opencontainers.image.source=$source" -t "$base-frontend:$GITHUB_SHA" client
+          docker save "$base-backend:$GITHUB_SHA" "$base-migrate:$GITHUB_SHA" "$base-frontend:$GITHUB_SHA" | gzip -1 > flowboard-images.tar.gz
+      - name: Upload downloadable container images
+        uses: actions/upload-artifact@v7
+        with:
+          name: flowboard-images-${{ github.sha }}
+          path: flowboard-images.tar.gz
+          retention-days: 7
+          compression-level: 0
+      - name: Publish to GitHub Container Registry
+        if: vars.PUBLISH_GHCR == 'true'
+        env:
+          IMAGE_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          base="ghcr.io/${IMAGE_REPOSITORY,,}"
           for image in backend migrate frontend; do
             docker push "$base-$image:$GITHUB_SHA"
           done
-          echo "Published backend, migration and frontend images tagged $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
       - name: Sign out
-        if: always()
+        if: always() && vars.PUBLISH_GHCR == 'true'
         run: docker logout ghcr.io
 

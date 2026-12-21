@@ -31,7 +31,7 @@ For a one-page resume, the three bullets above capture the product, the backend 
 
 - Developed a responsive React/TypeScript dashboard with workspace navigation, Kanban and list views, task filters, assignments, deadlines, live comments and notification inbox.
 - Integrated authenticated Socket.IO rooms with transactional REST APIs and Redis Pub/Sub, enabling synchronized task and comment updates across separate browser sessions.
-- Containerized application services and deployed the web/API, notification worker, PostgreSQL and Redis on Railway; configured automated checks and container image publication through GitHub Actions.
+- Containerized application services and deployed the web/API, notification worker, PostgreSQL and Redis on Railway, with automated GitHub Actions checks and container image delivery.
 
 ## Portfolio card
 

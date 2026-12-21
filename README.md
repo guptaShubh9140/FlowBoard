@@ -220,7 +220,7 @@ Flowboard/
 
 The [Railway application](https://web-production-b591c6e4.up.railway.app) was verified online on 22 December 2026 with all four services running. The production smoke tests validated HTTPS, migrations, API functionality, Socket.IO and live worker delivery.
 
-The GitHub Actions workflow runs frontend checks, backend tests with PostgreSQL and Redis, Compose smoke testing and commit-tagged image publication to GitHub Container Registry. See [workflow runs](https://github.com/guptaShubh9140/FlowBoard/actions) for hosted results.
+The GitHub Actions workflow runs frontend checks, backend tests with PostgreSQL and Redis, Compose smoke testing and downloadable commit-tagged container images. GitHub Container Registry publishing is optional because the registry rejected the initial uploads. Railway deploys from the GitHub main branch. See [workflow runs](https://github.com/guptaShubh9140/FlowBoard/actions) for hosted results.
 
 [Deployment guide](DEPLOYMENT.md) · [CI/CD configuration](CI_CD.md)
 

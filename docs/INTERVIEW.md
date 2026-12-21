@@ -113,7 +113,7 @@ The Railway cloud image builds the React client and backend together. Express se
 
 ### 24. What does your CI/CD workflow do?
 
-The workflow installs from lockfiles, builds and lints the frontend, runs backend coverage with PostgreSQL and Redis, builds the Compose stack and executes smoke checks. Successful pushes to the default branch are configured to publish commit-tagged images to GitHub Container Registry. The public repository shows the [hosted workflow runs](https://github.com/guptaShubh9140/FlowBoard/actions).
+The workflow installs from lockfiles, builds and lints the frontend, runs backend coverage with PostgreSQL and Redis, builds the Compose stack and executes smoke checks. Successful pushes to the default branch produce a downloadable container image archive. GitHub Container Registry publishing is optional because the registry rejected the original uploads. The public repository shows the [hosted workflow runs](https://github.com/guptaShubh9140/FlowBoard/actions).
 
 ### 25. How would you scale FlowBoard further?
 
