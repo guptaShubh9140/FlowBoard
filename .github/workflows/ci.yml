@@ -156,11 +156,11 @@ jobs:
           set -euo pipefail
           base="ghcr.io/${IMAGE_REPOSITORY,,}"
           source="https://github.com/$IMAGE_REPOSITORY"
-          docker build --target runtime --label "org.opencontainers.image.source=$source" -t "$base/backend:$GITHUB_SHA" server
-          docker build --target migrate --label "org.opencontainers.image.source=$source" -t "$base/migrate:$GITHUB_SHA" server
-          docker build --label "org.opencontainers.image.source=$source" -t "$base/frontend:$GITHUB_SHA" client
+          docker build --target runtime --label "org.opencontainers.image.source=$source" -t "$base-backend:$GITHUB_SHA" server
+          docker build --target migrate --label "org.opencontainers.image.source=$source" -t "$base-migrate:$GITHUB_SHA" server
+          docker build --label "org.opencontainers.image.source=$source" -t "$base-frontend:$GITHUB_SHA" client
           for image in backend migrate frontend; do
-            docker push "$base/$image:$GITHUB_SHA"
+            docker push "$base-$image:$GITHUB_SHA"
           done
           echo "Published backend, migration and frontend images tagged $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
       - name: Sign out

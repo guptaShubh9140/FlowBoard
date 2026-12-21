@@ -4,7 +4,7 @@
 
 FlowBoard is a full-stack TypeScript application for organizing work in shared workspaces, managing projects and tasks on Kanban boards, and keeping teammates synchronized across browser sessions. Its backend combines transactional PostgreSQL writes with Redis caching, Socket.IO broadcasts and BullMQ background delivery.
 
-[Live application](https://web-production-b591c6e4.up.railway.app) · [Interactive API docs](https://web-production-b591c6e4.up.railway.app/api-docs/) · [OpenAPI JSON](https://web-production-b591c6e4.up.railway.app/api-docs/openapi.json) · [Local setup](#run-locally)
+[Live application](https://web-production-b591c6e4.up.railway.app) · [Interactive API docs](https://web-production-b591c6e4.up.railway.app/api-docs/) · [OpenAPI JSON](https://web-production-b591c6e4.up.railway.app/api-docs/openapi.json) · [CI/CD runs](https://github.com/guptaShubh9140/FlowBoard/actions) · [Local setup](#run-locally)
 
 ![FlowBoard dashboard showing project navigation, task priorities, filters and five Kanban columns](docs/screenshots/board.png)
 
@@ -220,7 +220,7 @@ Flowboard/
 
 The [Railway application](https://web-production-b591c6e4.up.railway.app) was verified online on 22 December 2026 with all four services running. The production smoke tests validated HTTPS, migrations, API functionality, Socket.IO and live worker delivery.
 
-The GitHub Actions workflow is configured for frontend checks, backend tests with PostgreSQL and Redis, Compose smoke testing and commit-tagged image publication to GitHub Container Registry. It passed local workflow validation. The repository still needs a GitHub remote before the hosted workflow can execute. Docker Compose configuration was validated locally, while the complete Compose runtime still requires a Docker Engine or hosted CI runner.
+The GitHub Actions workflow runs frontend checks, backend tests with PostgreSQL and Redis, Compose smoke testing and commit-tagged image publication to GitHub Container Registry. See [workflow runs](https://github.com/guptaShubh9140/FlowBoard/actions) for hosted results.
 
 [Deployment guide](DEPLOYMENT.md) · [CI/CD configuration](CI_CD.md)
 

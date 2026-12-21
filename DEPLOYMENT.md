@@ -16,7 +16,7 @@ Local development still uses the existing server and client environment configur
 
 The CLI is installed in the ignored local tools directory. Sign in using the existing Railway account. Deploy the secret-free source staging directory to the web service first, wait for migrations and health checks to succeed, then deploy the same source to worker.
 
-The GitHub workflow from Phase 17 is ready for repository-based CI and container publishing. Connect the repository before enabling automatic source deployments.
+The web and worker services are connected to the public [FlowBoard GitHub repository](https://github.com/guptaShubh9140/FlowBoard). Pushes to the main branch can trigger Railway deployments. The build uses the cloud Dockerfile and existing production variables.
 
 ## Operations
 

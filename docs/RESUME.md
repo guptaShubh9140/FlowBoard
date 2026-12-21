@@ -6,6 +6,8 @@
 
 **Live demo:** https://web-production-b591c6e4.up.railway.app
 
+**GitHub:** https://github.com/guptaShubh9140/FlowBoard
+
 **API docs:** https://web-production-b591c6e4.up.railway.app/api-docs/
 
 ## Recommended resume entry
@@ -48,5 +50,5 @@ FlowBoard is a multi-workspace project management application with customizable 
 | CI configuration | GitHub Actions workflow with local Actionlint validation |
 | 84.35% statement coverage | Local Jest report from 22 December 2026 with all 3 suites and 5 tests passing |
 
-Use measured coverage numbers only from a dated coverage report. Avoid claiming production throughput, latency improvements, active user counts, a remotely passed CI run or a multi-replica production deployment. GitHub Actions is configured and awaits a connected remote repository. Phase 18 used the Railway CLI.
+Use measured coverage numbers only from a dated coverage report. Avoid claiming production throughput, latency improvements, active user counts or a multi-replica production deployment. Check the hosted [GitHub Actions results](https://github.com/guptaShubh9140/FlowBoard/actions) before citing CI success. Phase 18 used the Railway CLI.
 

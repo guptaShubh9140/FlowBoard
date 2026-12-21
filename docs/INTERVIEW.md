@@ -113,7 +113,7 @@ The Railway cloud image builds the React client and backend together. Express se
 
 ### 24. What does your CI/CD workflow do?
 
-The workflow installs from lockfiles, builds and lints the frontend, runs backend coverage with PostgreSQL and Redis, builds the Compose stack and executes smoke checks. Successful pushes to the default branch are configured to publish commit-tagged images to GitHub Container Registry. The workflow is locally validated and the GitHub remote still needs to be connected. The current cloud release was deployed through the Railway CLI.
+The workflow installs from lockfiles, builds and lints the frontend, runs backend coverage with PostgreSQL and Redis, builds the Compose stack and executes smoke checks. Successful pushes to the default branch are configured to publish commit-tagged images to GitHub Container Registry. The public repository shows the [hosted workflow runs](https://github.com/guptaShubh9140/FlowBoard/actions).
 
 ### 25. How would you scale FlowBoard further?
 
@@ -163,5 +163,5 @@ Use two accounts with access to the same project. The team-member form requires 
 
 ## Be candid about the current implementation
 
-The app is deployed and core collaboration works. Email, scheduled deadline reminders, task labels and file attachments remain potential additions. The API exposes some administrative actions that the current UI does not expose. A production load test has yet to be performed. GitHub Actions awaits a repository remote, and production currently uses one API replica. Explain these as deliberate development priorities and describe specific next steps when asked.
+The app is deployed and core collaboration works. Email, scheduled deadline reminders, task labels and file attachments remain potential additions. The API exposes some administrative actions that the current UI does not expose. A production load test has yet to be performed. Production currently uses one API replica. Explain these as development priorities and describe specific next steps when asked.
 
